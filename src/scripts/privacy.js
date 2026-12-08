@@ -1,7 +1,7 @@
 const policyDialog = document.getElementById('privacy')
 const policyLink = document.querySelector('a[href="#privacy"]')
 
-async function syncPolicyDialog() {
+export async function syncPolicyDialog() {
   if (location.hash === '#privacy') {
     policyDialog.classList.remove('closing')
     if (!policyDialog.open) policyDialog.showModal()
@@ -41,4 +41,3 @@ policyDialog.addEventListener('click', event => {
       event.clientY < box.top || event.clientY > box.bottom) dismissPolicy()
 })
 window.addEventListener('hashchange', syncPolicyDialog)
-syncPolicyDialog()

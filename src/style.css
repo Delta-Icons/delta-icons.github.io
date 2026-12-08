@@ -43,8 +43,15 @@ html{
 
 
 /* Layout */
+.page-loading body {
+  visibility: hidden;
+}
+.page-loading .icon-item img,
+.page-loading .icon-item::before {
+  transition: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  body {
+  html:not(.page-loading) body {
     animation: page-appear 600ms ease-out;
   }
 }
@@ -339,21 +346,24 @@ h1{
   #icons { --enter-x: -64px; }
   .brand-details { --enter-x: 64px; }
   .intro-brand h1 { --enter-y: -40px; }
-  #icons, .brand-details, .intro-brand h1 {
+  html:not(.page-loading) :is(#icons, .brand-details, .intro-brand h1) {
     animation: hero-appear 750ms cubic-bezier(.22, 1, .36, 1);
   }
-  .intro-shapes {
-    animation: page-appear 900ms ease-out both;
-  }
-  .floating-icon img.loaded {
-    animation: page-appear 650ms ease-out both;
+  html:not(.page-loading) .icons-header {
+    animation: page-appear 550ms ease-out 150ms backwards;
   }
   .floating-icon {
     animation: intro-float 16s ease-in-out var(--phase) infinite;
   }
-  .intro-shapes i {
-    animation: intro-float var(--duration) ease-in-out var(--phase) infinite;
+  html:not(.page-loading) .intro-shapes i {
+    animation: intro-float var(--duration) ease-in-out var(--phase) infinite,
+      shape-appear 900ms ease-in-out var(--appear-delay, 0ms) backwards;
   }
+}
+@keyframes shape-appear {
+  from { opacity: 0; }
+  45% { opacity: 0.65; }
+  /* The implicit final frame blends back into the ongoing float animation. */
 }
 @keyframes hero-appear {
   from { opacity: 0; transform: translate(var(--enter-x, 0px), var(--enter-y, 0px)); }

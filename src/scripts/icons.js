@@ -117,7 +117,7 @@ document.addEventListener('dragstart', event => {
   if (!event.target.matches('.icon-item img')) event.preventDefault()
 })
 
-async function showIconCount(count) {
+export async function showIconCount(count) {
   const number = String(count)
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     iconsCount.textContent = number
@@ -165,7 +165,7 @@ function sampleIcons(icons, count) {
   return Array.from(indices, index => icons[index])
 }
 
-async function initIcons() {
+export async function initIcons() {
   const response = await fetch(ICON_CATALOG_URL)
   if (!response.ok) throw new Error('Failed to load the icon list')
   const icons = await response.json()
@@ -175,6 +175,7 @@ async function initIcons() {
   const selected = new Set(firstScreen)
   const browseIcons = firstScreen.concat(icons.filter(file => !selected.has(file)))
   const background = document.querySelector('.intro-floating-icons')
+  const firstPaintImages = []
   for (const file of featured.slice(firstScreenCount)) {
     const slot = document.createElement('div')
     slot.className = 'floating-icon'
@@ -183,24 +184,25 @@ async function initIcons() {
     image.src = './assets/icons/' + encodeURIComponent(file)
     slot.append(image)
     background.append(slot)
-    image.decode().then(() => image.classList.add('loaded')).catch(() => image.remove())
+    firstPaintImages.push(image.decode().then(() => image.classList.add('loaded')).catch(() => image.remove()))
   }
-  showIconCount(icons.length)
 
   let matches = browseIcons
   let previousQuery
   let rendered = 0
   let revealStart
   let filterTimer
-  iconsList.addEventListener('load', async event => {
-    const image = event.target
-    if (!(image instanceof HTMLImageElement)) return
+  async function revealImage(image) {
     try {
       await image.decode()
       image.parentElement?.classList.add('loaded')
     } catch {
       // Keep the placeholder if the PNG cannot be decoded.
     }
+  }
+  iconsList.addEventListener('load', event => {
+    const image = event.target
+    if (image instanceof HTMLImageElement && image.loading === 'lazy') revealImage(image)
   }, true)
 
   const observer = new IntersectionObserver(entries => {
@@ -290,12 +292,18 @@ async function initIcons() {
     filterIcons()
   })
   filterIcons()
+  for (const image of Array.from(iconsList.querySelectorAll('img')).slice(0, firstScreenCount)) {
+    image.loading = 'eager'
+    firstPaintImages.push(revealImage(image))
+  }
+  await Promise.all(firstPaintImages)
+  return icons.length
 }
 
-initIcons().catch(() => {
+export function showCatalogError() {
   iconsStatus.textContent = 'Could not load the icon list. Please reload the page.'
   iconsStatus.hidden = false
-})
+}
 
 const linuxButton = document.getElementById('linux')
 const copyStatus = document.getElementById('copy-status')
